@@ -27,3 +27,21 @@ if [ ! -r "$FISIERCONFIG" ]; then
 fi
 
 echo "OK: Fisierul '$FISIERCONFIG' exista si poate fi citit."
+
+PERMISIUNIFISIER=$(stat -c "%a" "$FISIERCONFIG")
+# Verific permisiunile pentru fisier
+if [ "$PERMISIUNIFISIER" = "600" ]; then
+    echo "OK: Permisiunile fisierului sunt '$PERMISIUNIFISIER' (doar root poate sa scrie si sa citeasca)."
+elif [ "$PERMISIUNIFISIER" = "644" ]; then
+    echo "AVERTISMENT: Permisiunile fisierului sunt '$PERMISIUNIFISIER'. Schimba la 600 pentru securitate maxima (chmod 600 $FISIERCONFIG)."
+else
+    echo "PROBLEMA: Permisiunile fisierului sunt '$PERMISIUNIFISIER'. Schimba la 600 pentru securitate maxima (chmod 600 $FISIERCONFIG)."
+fi
+
+PROPRIETARFISIER=$(stat -c "%U" "$FISIERCONFIG")
+# Verific daca proprietarul fisierului este root
+if [ "$PROPRIETARFISIER" = "root" ]; then
+    echo "OK: Proprietarul fisierului este '$PROPRIETARFISIER'."
+else
+    echo "PROBLEMA: Proprietarul fisierului este '$PROPRIETARFISIER'. Schimba in root (chown root $FISIERCONFIG)."
+fi
