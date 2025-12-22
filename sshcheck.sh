@@ -45,3 +45,59 @@ if [ "$PROPRIETARFISIER" = "root" ]; then
 else
     echo "PROBLEMA: Proprietarul fisierului este '$PROPRIETARFISIER'. Schimba in root (chown root $FISIERCONFIG)."
 fi
+
+# Functie care citeste valoarea unei optiuni din fisier
+citeste() {
+    # tail -1 = ia ultima linie gasita (intr-un fisier de configuratie ssh daca o configuratie apare de mai multe ori, ultima valoare este luata in considerare)
+    grep -i "^$1" "$FISIERCONFIG" | tail -1 | awk '{print $2}'
+}
+
+# Verific PermitRootLogin
+VALOARE=$(citeste "PermitRootLogin")
+if [ -z "$VALOARE" ]; then
+    echo "AVERTISMENT: PermitRootLogin nu este setat. Valoarea implicita poate fi nesigura pentru securitate."
+elif [ "$VALOARE" = "no" ]; then
+    echo "OK: PermitRootLogin este setat la 'no'."
+else
+    echo "PROBLEMA: PermitRootLogin este setat la '$VALOARE'. Recomandat este: 'no'"
+fi
+
+# Verific PasswordAuthentication
+VALOARE=$(citeste "PasswordAuthentication")
+if [ -z "$VALOARE" ]; then
+    echo "AVERTISMENT: PasswordAuthentication nu este setat. Recomandat este: 'no' si implicit folosirea cheilor ssh."
+elif [ "$VALOARE" = "no" ]; then
+    echo "OK: PasswordAuthentication este setat la 'no'."
+else
+    echo "PROBLEMA: PasswordAuthentication este setat la '$VALOARE'. Recomandat este: 'no'."
+fi
+
+# Verific PermitEmptyPasswords
+VALOARE=$(citeste "PermitEmptyPasswords")
+if [ -z "$VALOARE" ]; then
+    echo "OK: PermitEmptyPasswords nu este setat (Este implicit setat la 'no')."
+elif [ "$VALOARE" = "no" ]; then
+    echo "OK: PermitEmptyPasswords este setat la 'no'."
+else
+    echo "PROBLEMA: PermitEmptyPasswords este setat la '$VALOARE'. Recomandat este: 'no'."
+fi
+
+# Verific X11Forwarding
+VALOARE=$(citeste "X11Forwarding")
+if [ -z "$VALOARE" ]; then
+    echo "OK: X11Forwarding nu este setat (Este implicit setat 'no')."
+elif [ "$VALOARE" = "no" ]; then
+    echo "OK: X11Forwarding este setat 'no'."
+else
+    echo "AVERTISMENT: X11Forwarding este setat '$VALOARE'. Recomandat este: 'no' daca nu ai nevoie de interfata grafica."
+fi
+
+# Verific MaxAuthTries
+VALOARE=$(citeste "MaxAuthTries")
+if [ -z "$VALOARE" ]; then
+    echo "AVERTISMENT: MaxAuthTries nu este setat. Recomandat este: intre 3 si 6."
+elif [ "$VALOARE" -le 6 ] 2>/dev/null; then
+    echo "OK: MaxAuthTries este setat la '$VALOARE'."
+else
+    echo "PROBLEMA: MaxAuthTries este setat la '$VALOARE'. Recomandat este: maxim 6."
+fi
