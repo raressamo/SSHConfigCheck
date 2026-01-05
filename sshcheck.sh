@@ -101,3 +101,30 @@ elif [ "$VALOARE" -le 6 ] 2>/dev/null; then
 else
     echo "PROBLEMA: MaxAuthTries este setat la '$VALOARE'. Recomandat este: maxim 6."
 fi
+
+# Lista de optiuni importante de verificat pentru duplicate
+OPTIUNI="PermitRootLogin PasswordAuthentication PermitEmptyPasswords X11Forwarding MaxAuthTries Port Protocol UsePAM"
+for optiune in $OPTIUNI; do
+    # Numar de cate ori apare optiunea (nu luam in considerare comentariile)
+    NUMAR=$(grep -i "^$optiune" "$FISIERCONFIG" | wc -l)
+    if [ "$NUMAR" -gt 1 ]; then
+        echo "PROBLEMA: '$optiune' apare de $NUMAR ori. Doar ultima valoare va fi folosita."
+        grep -ni "^$optiune" "$FISIERCONFIG" | while read linie; do
+            echo "Linia $linie."
+        done
+        echo "Valoare activa: $(citeste "$optiune")"
+    fi
+done
+
+# Verific daca au fost gasite duplicate
+TOTALDUPLICATE=0
+for optiune in $OPTIUNI; do
+    NUMAR=$(grep -i "^$optiune" "$FISIERCONFIG" | wc -l)
+    if [ "$NUMAR" -gt 1 ]; then
+        TOTALDUPLICATE=$((TOTALDUPLICATE + 1))
+    fi
+done
+
+if [ "$TOTALDUPLICATE" -eq 0 ]; then
+    echo "OK: Nu au fost gasite optiuni duplicate."
+fi
